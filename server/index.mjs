@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { createServer as createHttpServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
@@ -9,6 +10,7 @@ import { validateRequestText } from './brief-schema.mjs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
 const app = express()
+const httpServer = createHttpServer(app)
 const port = Number.parseInt(process.env.PORT || '3000', 10)
 const isProduction = process.env.NODE_ENV === 'production'
 
@@ -74,15 +76,21 @@ if (isProduction) {
   app.use(express.static(distDir, { index: false, maxAge: '1h' }))
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(distDir, 'index.html')))
 } else {
-  const { createServer } = await import('vite')
-  const vite = await createServer({
+  const { createServer: createViteServer } = await import('vite')
+  const vite = await createViteServer({
     root: rootDir,
-    server: { middlewareMode: true, hmr: { clientPort: process.env.VITE_HMR_CLIENT_PORT ? Number(process.env.VITE_HMR_CLIENT_PORT) : undefined } },
+    server: {
+      middlewareMode: true,
+      ws: {
+        server: httpServer,
+        clientPort: Number.parseInt(process.env.VITE_HMR_CLIENT_PORT || String(port), 10),
+      },
+    },
     appType: 'spa',
   })
   app.use(vite.middlewares)
 }
 
-app.listen(port, '0.0.0.0', () => {
+httpServer.listen(port, '0.0.0.0', () => {
   console.log(`BriefReady listening on 0.0.0.0:${port} (${isProduction ? 'production' : 'development'})`)
 })
