@@ -2,10 +2,14 @@ node_modules/
 venv/
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .env
 .env.*
 !.env.example
 dist/
 build/
+coverage/
 .idea/
+*.log
+.DS_Store

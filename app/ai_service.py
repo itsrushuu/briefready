@@ -14,7 +14,7 @@ NON-NEGOTIABLE RULES:
 3. For every confirmed requirement, include a short exact source_quote copied from the request. Do not fabricate quotations.
 4. Put vague phrases (for example 'modern', 'user-friendly', 'fast', 'complete solution') in unclear_items and explain what needs clarification.
 5. Put important but unspecified decisions in missing_decisions. Options are suggestions for discussion, not decisions already made.
-6. Deliverables must be labelled 'explicit' only if directly requested. Other useful deliverables must be labelled 'proposed' and their basis must say they are suggestions.
+6. Deliverables must be labelled 'explicit' only if directly requested, and the basis must be a short exact quote copied verbatim from the request. Other useful deliverables must be labelled 'proposed' and their basis must say they are suggestions.
 7. Ask practical, specific client_questions that address the listed gaps. Prioritize blockers as high.
 8. Preserve the original request exactly in original_request. Do not silently correct spelling or grammar.
 9. Do not invent budgets, deadlines, platforms, integrations, user roles, compliance requirements, or technical choices.
@@ -28,7 +28,7 @@ def generate_brief(request_text: str) -> BriefResponse:
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is missing. Add it to your .env file and restart the server.")
 
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     client = genai.Client(api_key=api_key)
     prompt = (
         f"{SYSTEM_INSTRUCTIONS}\n\n"
